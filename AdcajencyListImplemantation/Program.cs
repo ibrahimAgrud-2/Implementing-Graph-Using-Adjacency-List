@@ -15,167 +15,164 @@ namespace GraphImplementation
             public GraphDirectionType enGraphDirectionType;
 
 
-            int[,] adjacencyMatrix;
 
-            Dictionary<string,List<Tuple<string,int>>>test=new  Dictionary<string,List<Tuple<string,int>>>();
+            Dictionary<string,List<Tuple<string,int>>>adjacencyList;
 
             List<string> Vertices;
 
-            Dictionary<string,int>nodesIndex;
+          
             public Graph(List<string> vertices,GraphDirectionType enGraphDirectionType)
             {
-                //eleman sayısı kadar dizi oluştur. Mesela 3 elemanlı ise 3x3 array
-                adjacencyMatrix=new int[vertices.Count,vertices.Count];
-                this.Vertices=vertices;
+         
+                adjacencyList=new  Dictionary<string,List<Tuple<string,int>>>();
+                Vertices=vertices;
                 this.enGraphDirectionType=enGraphDirectionType;
 
-                nodesIndex=new Dictionary<string, int>();
 
-                for (int i = 0; i < vertices.Count; i++)
-                {
-                    nodesIndex[vertices[i]]=i;
-                    //şöyle bir şey oluyor. nodesIndex[A]=2 gibi. Yani key value birleştirmesi yapıyor.
-                }
+            for (int i = 0; i < vertices.Count; i++)
+            {
+   
+                adjacencyList[vertices[i]]=new List<Tuple<string, int>>();
+            }
             }
 
             public void AddEdge(string node1,string node2,int connectionValue)
             {
 
-                
-                if(nodesIndex.ContainsKey(node1)&&nodesIndex.ContainsKey(node2))
+               if(!adjacencyList.ContainsKey(node1))
                 {
-                     adjacencyMatrix[nodesIndex[node1],nodesIndex[node2]]=connectionValue;
-                   
-                     if(enGraphDirectionType==GraphDirectionType.eUndirected)
-                    {
-                          adjacencyMatrix[nodesIndex[node2],nodesIndex[node1]]=connectionValue;
-                    }
+                    return;
                 }
+     
+                   adjacencyList[node1].Add(new Tuple<string, int>(node2,connectionValue));
+
+                if(this.enGraphDirectionType==GraphDirectionType.eUndirected)
+                {
+                       adjacencyList[node2].Add(new Tuple<string, int>(node1,connectionValue));
+                }
+         
+                    
+                
             } 
 
 
 
-            public void DisplayMatix(string title)
+            public void DisplayGraph(string title)
             {
            
                  Console.WriteLine("\n"+ title +"\n");
 
-            // Print the header row (vertex labels)
-            Console.Write("  ");
-            foreach (var vertex in nodesIndex.Keys)
-            {
-                Console.Write(vertex + " ");
-            }
+          
             Console.WriteLine();
 
             // Loop through the rows (vertices)
-            foreach (var source in nodesIndex)
+            foreach (KeyValuePair<string,List< Tuple<string, int>>> source in adjacencyList)
             {
                 // Print the row label (vertex name)
-                Console.Write(source.Key + " ");
+                Console.Write(source.Key +  " --> ");
 
                 // Loop through the columns (vertices)
-                for (int j = 0; j < Vertices.Count; j++)
-                {
-                    // Print the value at _adjacencyMatrix[source.Value, j]
-                    Console.Write(adjacencyMatrix[source.Value, j] + " ");
-                }
+               foreach (Tuple<string,int> Item in source.Value)
+               {
+                 System.Console.Write(Item.Item1 +$"({Item.Item2})  ");
+               }
                 Console.WriteLine();
             }
             }
 
-
-            //Bir Node'un Outdegree'si almak için matriste o node'un bulunduğu satıra bakarak bulabilrisn. 
-            //Sıfır dışındaki tüm değerler +1 olarak hesaplanır. Yani 0 kenar yok demek
-            public int GetOutdegree(string node)
+           public void RemoveEdge(string node1,string node2)
             {
-                byte counter=0;
-                 int rowIndex=nodesIndex[node];
-                if(nodesIndex.ContainsKey(node))
-                {
-                for (int i = 0; i <Vertices.Count; i++)
-                {
-                    if(adjacencyMatrix[rowIndex,i]!=0)
-                        {
-                            counter++;
-                        }
-                }
-                }
-                return counter;
-                
-            }
-
-            //Bir Node'un İndegree'si almak için matriste o node'un bulunduğu kolona bakarak bulabilrisn. 
-            //Sıfır dışındaki tüm değerler +1 olarak hesaplanır. Yani 0 kenar yok demek
-
-             public int GetIntdegree(string node)
-            {
-                int counter=0;
-                int ColumnIndex=nodesIndex[node];
-                if(Vertices.Contains(node))
-                {
-                for (int i = 0; i <Vertices.Count; i++)
-                {
-                    if(adjacencyMatrix[i,ColumnIndex]!=0)
-                        {
-                            counter++;
-                        }
-                }
-                }
-                return counter;
-                
-            }
-
-
-            public bool NodesHaveConnection(string node1,string node2)
-            {
-
-                    //Eğer node dictionarty'de yoksa exception fırlatmasın
-                            if(!nodesIndex.TryGetValue(node1, out int columnIndex) || 
-                !nodesIndex.TryGetValue(node2, out int rowIndex))
-                {
-                    return false;
-                }
-                return adjacencyMatrix[columnIndex, rowIndex] > 0;
-            }
-
-
-            public void RemoveEdge(string node1,string node2)
-            {
-                   //Eğer node dictionarty'de yoksa exception fırlatmasın
-                if(!nodesIndex.TryGetValue(node1, out int columnIndex) || 
-                !nodesIndex.TryGetValue(node2, out int rowIndex))
+                if(!adjacencyList.ContainsKey(node1))
                 {
                     return;
                 }
-                //eğer matrix undirected olursa hem row hem de kolonu sıfırlaman gekekri. 
-                //Mesela Add("A","B",1) olduğunda bunu hem AB hem de BA ikilisi ekleniyor. 
-                //Bu yüzden bu şekikde silme yapılmalı. 
-                 adjacencyMatrix[columnIndex,rowIndex]=0;
-                 adjacencyMatrix[rowIndex,columnIndex]=0;
+                List<Tuple<string,int>>nodeList=adjacencyList[node1];
+                nodeList.RemoveAll(t=>t.Item1==node2);
+                 
             }
+            public bool IsEdge(string node1,string node2)
+            {
+                if(!adjacencyList.ContainsKey(node1))
+                {
+                    return false;
+                }
+                List<Tuple<string,int>>nodeList=adjacencyList[node1];
+                return nodeList.Exists(t=>t.Item1==node2);
+                 
+            }
+ 
         }
 
 
         static void Main(string[] args)
-        {
+        {Console.Clear();
 
 
-            List<string>vertices=new List<string>(){"A","B","C","D","E"};
-            
-              
-            //example1
-            Graph graph1=new Graph(vertices,Graph.GraphDirectionType.eUndirected);
-            
-            graph1.AddEdge("A","B",1);
-            graph1.AddEdge("A","C",1);
-            graph1.AddEdge("B","D",1);
-            graph1.AddEdge("C","D",1);
-            graph1.AddEdge("B","E",1);
-            graph1.AddEdge("D","E",1);
+         List<string> vertices = new List<string> { "A", "B", "C", "D", "E" };
 
-            graph1.DisplayMatix("Matrix Example 1 (Undirected Graph)");
-         
+        // Example 1 in Slides: Undirected Graph
+          Graph graph1 = new Graph(vertices, Graph.GraphDirectionType.eUndirected);
+
+        // Add some edges with default weights=1 between vertices
+        graph1.AddEdge("A", "B", 1);
+        graph1.AddEdge("A", "C", 1);
+        graph1.AddEdge("B", "D", 1);
+        graph1.AddEdge("C", "D", 1);
+        graph1.AddEdge("B", "E", 1);
+        graph1.AddEdge("D", "E", 1);
+
+        // Display the adjacency list to visualize the graph
+        graph1.DisplayGraph("Adjacency List for Example1 (Undirected Graph):");
+
+        Console.WriteLine("\n------------------------------\n");
+
+        // Example 2 in Slides: Directed Graph
+        Graph graph2 = new Graph(vertices, Graph.GraphDirectionType.enDirected);
+
+        // Add some edges with weights between vertices
+        graph2.AddEdge("A", "A", 1);
+        graph2.AddEdge("A", "B", 1);
+        graph2.AddEdge("A", "C", 1);
+        graph2.AddEdge("B", "E", 1);
+        graph2.AddEdge("D", "B", 1);
+        graph2.AddEdge("D", "C", 1);
+        graph2.AddEdge("D", "E", 1);
+
+        // Display the adjacency list to visualize the graph
+        graph2.DisplayGraph("Adjacency List for Example2 (Directed Graph):");
+
+        // Get and display the indegree and outdegree of vertex 'D'
+        // Console.WriteLine("\nInDegree of vertex D: " + graph2.GetInDegree("D"));
+        // Console.WriteLine("\nOutDegree of vertex D: " + graph2.GetOutDegree("D"));
+
+        Console.WriteLine("\n------------------------------\n");
+
+        // Example 3 in Slides: Weighted Graph
+        Graph graph3 = new Graph(vertices, Graph.GraphDirectionType.eUndirected);
+
+        // Add some edges with weights between vertices
+        graph3.AddEdge("A", "B", 5);
+        graph3.AddEdge("A", "C", 3);
+        graph3.AddEdge("B", "D", 12);
+        graph3.AddEdge("C", "D", 10);
+        graph3.AddEdge("B", "E", 2);
+        graph3.AddEdge("D", "E", 7);
+
+        // Display the adjacency list to visualize the graph
+        graph3.DisplayGraph("Adjacency List for Example3 (Weighted Graph):");
+
+        // Check if there is an edge between 'A' and 'B' and display the result
+        Console.WriteLine("\nIs there an edge between A and B in Graph3? " + graph3.IsEdge("A", "X"));
+
+        // Remove the edge between 'E' and 'D'
+        graph3.RemoveEdge("E", "D");
+
+        // Display the updated adjacency list after removing the edge
+        graph3.DisplayGraph("After Removing Edge between E and D:");
+
+        Console.ReadKey ();
+
+       
 
         }
     }
