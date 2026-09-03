@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AdcajencyListImplemantation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+13a142c0b47e7d130ffbc3f1b3198f5cdd7563c9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9c50a6255e00ca00f9a12928e7f4edb60dcbb2e5")]
 [assembly: System.Reflection.AssemblyProductAttribute("AdcajencyListImplemantation")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AdcajencyListImplemantation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

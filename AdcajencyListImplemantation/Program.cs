@@ -1,117 +1,175 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace GraphImplementation
+class Graph
 {
+    // Enum to specify the type of graph: Directed or Undirected
+    public enum enGraphDirectionType { Directed, unDirected }
 
-    class Program
+    // Dictionary to store the adjacency list (vertex -> list of edges)
+    private Dictionary<string, List<Tuple<string, int>>> _adjacencyList;
+
+    // Dictionary to map string vertices to their neighbors
+    private Dictionary<string, int> _vertexDictionary;
+
+    // Number of vertices in the graph
+
+    // Variable to store the type of graph (Directed or Undirected)
+    private enGraphDirectionType _GraphDirectionType = enGraphDirectionType.unDirected;
+
+    // Constructor: Initializes the adjacency list and the vertex mapping
+    public Graph(List<string> vertices, enGraphDirectionType GraphDirectionType)
     {
+        // Set the type of graph (Directed or Undirected)
+        _GraphDirectionType = GraphDirectionType;
 
-        public class Graph
+
+        // Initialize the adjacency list
+        _adjacencyList = new Dictionary<string, List<Tuple<string, int>>>();
+
+        // Initialize the dictionary to map vertex names to indices
+        _vertexDictionary = new Dictionary<string, int>();
+
+        // Populate the dictionary with vertices and initialize adjacency list entries
+        for (int i = 0; i < vertices.Count; i++)
         {
-            
-            public enum GraphDirectionType {enDirected=1,eUndirected=2}; 
+            _vertexDictionary[vertices[i]] = i;
+            _adjacencyList[vertices[i]] = new List<Tuple<string, int>>();  // Initialize an empty list for each vertex
+        }
+    }
 
-            public GraphDirectionType enGraphDirectionType;
 
+    // Method to add a weighted edge between two vertices (source and destination)
+    public void AddEdge(string source, string destination, int weight)
+    {
+        // Check if both source and destination vertices exist in the map
+        if (_vertexDictionary.ContainsKey(source) && _vertexDictionary.ContainsKey(destination))
+        {
+            // Add the edge from source to destination with the given weight
+            _adjacencyList[source].Add(new Tuple<string, int>(destination, weight));
 
-
-            Dictionary<string,List<Tuple<string,int>>>adjacencyList;
-
-            List<string> Vertices;
-
-          
-            public Graph(List<string> vertices,GraphDirectionType enGraphDirectionType)
+            // If the graph is undirected, add the reverse edge (from destination to source)
+            if (_GraphDirectionType == enGraphDirectionType.unDirected)
             {
-         
-                adjacencyList=new  Dictionary<string,List<Tuple<string,int>>>();
-                Vertices=vertices;
-                this.enGraphDirectionType=enGraphDirectionType;
-
-
-            for (int i = 0; i < vertices.Count; i++)
-            {
-   
-                adjacencyList[vertices[i]]=new List<Tuple<string, int>>();
+                _adjacencyList[destination].Add(new Tuple<string, int>(source, weight));  // Add reverse edge
             }
+        }
+        else
+        {
+            // If either vertex is invalid, show an error message
+            Console.WriteLine($"\n\nIgnored: Invalid vertices. {source} ==> {destination}\n\n");
+        }
+    }
+
+    // Method to remove an edge between two vertices
+    public void RemoveEdge(string source, string destination)
+    {
+        // Check if both source and destination vertices exist in the map
+        if (_vertexDictionary.ContainsKey(source) && _vertexDictionary.ContainsKey(destination))
+        {
+            // Remove the edge from source to destination
+            _adjacencyList[source].RemoveAll(edge => edge.Item1 == destination);
+
+            // If the graph is undirected, also remove the reverse edge
+            if (_GraphDirectionType == enGraphDirectionType.unDirected)
+            {
+                _adjacencyList[destination].RemoveAll(edge => edge.Item1 == source);
             }
+        }
+        else
+        {
+            // If either vertex is invalid, show an error message
+            Console.WriteLine("Invalid vertices.");
+        }
+    }
 
-            public void AddEdge(string node1,string node2,int connectionValue)
+    // Method to display the adjacency list (graph representation)
+    public void DisplayGraph(string Message)
+    {
+        Console.WriteLine("\n" + Message + "\n");
+
+        // Loop through each vertex in the adjacency list
+        foreach (var vertex in _adjacencyList)
+        {
+            Console.Write(vertex.Key + " -> ");  // Print the vertex label
+
+            // Print all edges for the vertex
+            foreach (var edge in vertex.Value)
             {
-
-               if(!adjacencyList.ContainsKey(node1))
-                {
-                    return;
-                }
-     
-                   adjacencyList[node1].Add(new Tuple<string, int>(node2,connectionValue));
-
-                if(this.enGraphDirectionType==GraphDirectionType.eUndirected)
-                {
-                       adjacencyList[node2].Add(new Tuple<string, int>(node1,connectionValue));
-                }
-         
-                    
-                
-            } 
-
-
-
-            public void DisplayGraph(string title)
-            {
-           
-                 Console.WriteLine("\n"+ title +"\n");
-
-          
+                Console.Write($"{edge.Item1}({edge.Item2}) ");  // Print destination vertex and weight
+            }
             Console.WriteLine();
+        }
+    }
 
-            // Loop through the rows (vertices)
-            foreach (KeyValuePair<string,List< Tuple<string, int>>> source in adjacencyList)
+    // Method to check if there's an edge between two vertices
+    public bool IsEdge(string source, string destination)
+    {
+        // Check if both source and destination vertices exist in the map
+        if (_vertexDictionary.ContainsKey(source) && _vertexDictionary.ContainsKey(destination))
+        {
+            // Check if an edge exists from source to destination
+            foreach (var edge in _adjacencyList[source])
             {
-                // Print the row label (vertex name)
-                Console.Write(source.Key +  " --> ");
-
-                // Loop through the columns (vertices)
-               foreach (Tuple<string,int> Item in source.Value)
-               {
-                 System.Console.Write(Item.Item1 +$"({Item.Item2})  ");
-               }
-                Console.WriteLine();
-            }
-            }
-
-           public void RemoveEdge(string node1,string node2)
-            {
-                if(!adjacencyList.ContainsKey(node1))
+                if (edge.Item1 == destination)
                 {
-                    return;
+                    return true;  // Edge found
                 }
-                List<Tuple<string,int>>nodeList=adjacencyList[node1];
-                nodeList.RemoveAll(t=>t.Item1==node2);
-                 
             }
-            public bool IsEdge(string node1,string node2)
-            {
-                if(!adjacencyList.ContainsKey(node1))
-                {
-                    return false;
-                }
-                List<Tuple<string,int>>nodeList=adjacencyList[node1];
-                return nodeList.Exists(t=>t.Item1==node2);
-                 
-            }
- 
         }
 
+        return false;  // No edge found
+    }
 
-        static void Main(string[] args)
-        {Console.Clear();
+    // Method to get the indegree of a vertex (i.e., how many edges are connected to it (can reach it))
+    public int GetInDegree(string vertex)
+    {
+        int inDegree = 0;  // Initialize the indegree count to zero
 
+        // Check if the vertex exists in the map
+        if (_vertexDictionary.ContainsKey(vertex))
+        {
+            // Loop through each vertex in the adjacency list
+            foreach (var source in _adjacencyList)
+            {
+                // Loop through the edges of the current vertex
+                foreach (var edge in source.Value)
+                {
+                    // If the destination of the edge is the given vertex, increment the indegree
+                    if (edge.Item1 == vertex)
+                    {
+                        inDegree++;
+                    }
+                }
+            }
+        }
 
-         List<string> vertices = new List<string> { "A", "B", "C", "D", "E" };
+        return inDegree;  // Return the total indegree of the vertex
+    }
+
+    // Method to get the outdegree of a vertex (i.e., how many edges are outgoing from it)
+    public int GetOutDegree(string vertex)
+    {
+        int outDegree = 0;  // Initialize the outdegree count to zero
+
+        // Check if the vertex exists in the map
+        if (_vertexDictionary.ContainsKey(vertex))
+        {
+            // The outdegree is simply the number of edges in the adjacency list of the vertex
+            outDegree = _adjacencyList[vertex].Count;
+        }
+
+        return outDegree;  // Return the total outdegree of the vertex
+    }
+
+    // Main method: Entry point to test the graph implementation
+    public static void Main(string[] args)
+    {
+        // Create a list of vertices with string labels
+        List<string> vertices = new List<string> { "A", "B", "C", "D", "E" };
 
         // Example 1 in Slides: Undirected Graph
-          Graph graph1 = new Graph(vertices, Graph.GraphDirectionType.eUndirected);
+        Graph graph1 = new Graph(vertices, enGraphDirectionType.unDirected);
 
         // Add some edges with default weights=1 between vertices
         graph1.AddEdge("A", "B", 1);
@@ -127,7 +185,7 @@ namespace GraphImplementation
         Console.WriteLine("\n------------------------------\n");
 
         // Example 2 in Slides: Directed Graph
-        Graph graph2 = new Graph(vertices, Graph.GraphDirectionType.enDirected);
+        Graph graph2 = new Graph(vertices, enGraphDirectionType.Directed);
 
         // Add some edges with weights between vertices
         graph2.AddEdge("A", "A", 1);
@@ -142,13 +200,13 @@ namespace GraphImplementation
         graph2.DisplayGraph("Adjacency List for Example2 (Directed Graph):");
 
         // Get and display the indegree and outdegree of vertex 'D'
-        // Console.WriteLine("\nInDegree of vertex D: " + graph2.GetInDegree("D"));
-        // Console.WriteLine("\nOutDegree of vertex D: " + graph2.GetOutDegree("D"));
+        Console.WriteLine("\nInDegree of vertex D: " + graph2.GetInDegree("D"));
+        Console.WriteLine("\nOutDegree of vertex D: " + graph2.GetOutDegree("D"));
 
         Console.WriteLine("\n------------------------------\n");
 
         // Example 3 in Slides: Weighted Graph
-        Graph graph3 = new Graph(vertices, Graph.GraphDirectionType.eUndirected);
+        Graph graph3 = new Graph(vertices, enGraphDirectionType.unDirected);
 
         // Add some edges with weights between vertices
         graph3.AddEdge("A", "B", 5);
@@ -162,7 +220,7 @@ namespace GraphImplementation
         graph3.DisplayGraph("Adjacency List for Example3 (Weighted Graph):");
 
         // Check if there is an edge between 'A' and 'B' and display the result
-        Console.WriteLine("\nIs there an edge between A and B in Graph3? " + graph3.IsEdge("A", "X"));
+        Console.WriteLine("\nIs there an edge between A and B in Graph3? " + graph3.IsEdge("A", "B"));
 
         // Remove the edge between 'E' and 'D'
         graph3.RemoveEdge("E", "D");
@@ -172,8 +230,5 @@ namespace GraphImplementation
 
         Console.ReadKey ();
 
-       
-
-        }
     }
 }
