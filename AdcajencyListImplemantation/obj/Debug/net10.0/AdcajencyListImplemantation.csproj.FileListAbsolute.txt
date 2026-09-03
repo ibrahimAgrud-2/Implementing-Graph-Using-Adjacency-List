@@ -12,3 +12,4 @@
 /home/ibrahim/Belgeler/VsCode/AdcajencyListImplemantation/AdcajencyListImplemantation/obj/Debug/net10.0/AdcajencyListImplemantation.pdb
 /home/ibrahim/Belgeler/VsCode/AdcajencyListImplemantation/AdcajencyListImplemantation/obj/Debug/net10.0/AdcajencyListImplemantation.genruntimeconfig.cache
 /home/ibrahim/Belgeler/VsCode/AdcajencyListImplemantation/AdcajencyListImplemantation/obj/Debug/net10.0/ref/AdcajencyListImplemantation.dll
+/home/ibrahim/Belgeler/VsCode/AdcajencyListImplemantation/AdcajencyListImplemantation/obj/Debug/net10.0/AdcajencyListImplemantation.sourcelink.json
